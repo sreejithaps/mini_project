@@ -1,0 +1,26 @@
+[
+  {
+    "id": 1762971480105,
+    "name": "test",
+    "email": "jjj@dgf.com",
+    "password": "12345678",
+    "role": "User",
+    "createdAt": "2025-11-12T18:18:00.105Z"
+  },
+  {
+    "id": 1763022249425,
+    "name": "test",
+    "email": "test@example.com",
+    "password": "testing123",
+    "role": "Admin",
+    "createdAt": "2025-11-13T08:24:09.425Z"
+  },
+  {
+    "id": 1763187905776,
+    "name": "user",
+    "email": "user@gmail.com",
+    "password": "user1234",
+    "role": "User",
+    "createdAt": "2025-11-15T06:25:05.776Z"
+  }
+]
