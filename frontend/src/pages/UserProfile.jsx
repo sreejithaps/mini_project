@@ -1,31 +1,36 @@
-import React,{useEffect} from 'react'
-import { useParams } from 'react-router';
+import React,{useEffect, useContext} from 'react'
+import { Link, useParams } from 'react-router';
 import { getUserDetails,getProducts } from '../api';
+import { useDispatch,useSelector } from 'react-redux';
+import { addToCart,setQuantity } from '../store/cartReducer';
+
 
 
 function UserProfile() {
     const { id } = useParams();
-   
-      async function fetchUserDetails() {
-        try {
-        const userDetails = await getUserDetails(id);
-        if(userDetails.role === 'User'){
-          return userDetails;
-        }else{
-          window.location.href = '/';
-        }
-
-        } catch (error) {
-            console.error("Error fetching user details:", error);
-        }
-      } 
- fetchUserDetails();
-
+    const dispatch = useDispatch();
+    const { cart } = useSelector(state => state);
+    const cartQuantity = cart.reduce((s, i) => s + i.quantity, 0)
+    
 
   const [user, setUser] = React.useState(null);
   const [products, setProducts] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(null);
+
+  async function fetchUserDetails() {
+    try {
+    const userDetails = await getUserDetails(id);
+    if(userDetails.role === 'User'){
+      return userDetails;
+    }else{
+      window.location.href = '/';
+    }
+
+    } catch (error) {
+        console.error("Error fetching user details:", error);
+    }
+  } 
 
   useEffect(() => {
     let mounted = true;
@@ -60,13 +65,6 @@ function UserProfile() {
     };
   }, [id]);
 
-  const handleAddtoCart = (productId) => {
-    // Simple cart implementation using localStorage
-    const cart = JSON.parse(localStorage.getItem('cart')) || [];
-    cart.push({ productId, quantity: 1 });
-    localStorage.setItem('cart', JSON.stringify(cart));
-    alert('Product added to cart!');
-  };
   
   if (loading) {
     return (
@@ -87,39 +85,20 @@ function UserProfile() {
     );
   }
 
-  if (!user) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 gap-4 p-6">
+if (!user) {
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 gap-4 p-6">
       <div className="bg-white p-6 rounded shadow text-gray-700">User not found</div>
 
-      <button
-        onClick={() => (window.location.href = '/cart')}
-        className="inline-flex items-center gap-3 bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300"
-        aria-label="View cart"
-      >
-        <svg
-        className="w-5 h-5"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-        >
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 6m13-6l2 6m-6-6v6" />
-        </svg>
+      
+    </div>
+  );
+}
 
-        <span className="font-medium">View Cart</span>
-
-        <span className="ml-2 inline-flex items-center justify-center bg-white text-blue-700 text-sm font-semibold px-2 py-0.5 rounded-full">
-        {products?.length ?? 0}
-        </span>
-      </button>
-      </div>
-    );
-  }
 
   return (
     <>
+    
       <div className="min-h-screen bg-gray-100 p-6">
         <div className="max-w-5xl mx-auto">
           <div className="bg-white rounded-lg shadow p-6 flex items-center gap-6">
@@ -135,6 +114,27 @@ function UserProfile() {
                 {user.role || 'User'}
               </span>
             </div>
+            <Link to={"/cart"} >
+            <button
+             
+              className="ml-auto inline-flex items-center gap-3 bg-blue-600 text-white px-4 py-2 rounded-lg shadow hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300" 
+              aria-label="View cart"
+            >
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 6m13-6l2 6m-6-6v6" />
+              </svg>
+              <span className="font-medium">View Cart</span>
+              <span className="ml-2 inline-flex items-center justify-center bg-white text-blue-700 text-sm font-semibold px-2 py-0.5 rounded-full">
+                {cartQuantity || 0} 
+              </span>
+            </button></Link>
           </div>
 
           <section className="mt-8">
@@ -165,17 +165,16 @@ function UserProfile() {
                         <span className="text-lg font-semibold text-gray-900">${p.price ?? '0.00'}</span>
                         <div className="flex gap-2">
                           <button
-                            onClick={() => handleAddtoCart(p.id || p._id )}
+                            
+                            onClick={() => {
+                              dispatch(addToCart(p));
+                              dispatch(setQuantity(cartQuantity + 1));
+                            }}
                             className="inline-block bg-green-600 text-white px-3 py-1 text-sm rounded hover:bg-green-700"
                           >
                             Add to Cart
                           </button>
-                          {/* <a
-                            href={p.url || '#'}
-                            className="inline-block bg-blue-600 text-white px-3 py-1 text-sm rounded hover:bg-blue-700"
-                          >
-                            View
-                          </a> */}
+                           
                         </div>
                       </div>
                     </div>
