@@ -114,6 +114,7 @@ if (!user) {
                 {user.role || 'User'}
               </span>
             </div>
+            <div className="ml-auto">
             <Link to={"/cart"} >
             <button
              
@@ -134,7 +135,7 @@ if (!user) {
               <span className="ml-2 inline-flex items-center justify-center bg-white text-blue-700 text-sm font-semibold px-2 py-0.5 rounded-full">
                 {cartQuantity || 0} 
               </span>
-            </button></Link>
+            </button></Link> </div>
           </div>
 
           <section className="mt-8">

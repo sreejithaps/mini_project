@@ -15,7 +15,9 @@ function Home() {
       Promise.resolve(user)
         .then(async (result) => {
           // store token if login returned one
-          const token = result?.token || result?.data?.token;
+          const token = result?.session || result?.data?.session;
+          console.log('Received token:', result);
+          console.log('Storing token in localStorage:', token);
           if (token) localStorage.setItem('authToken', token);
           localStorage.setItem('user', JSON.stringify(result.user));
 

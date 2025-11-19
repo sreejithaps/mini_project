@@ -1,7 +1,19 @@
 import React from 'react'
 
 function Navbar() {  
+const [isLoggedIn, setIsLoggedIn] = React.useState(false);
 
+React.useEffect(() => {
+    const session = localStorage.getItem('authToken');
+    console.log('Session token:', session);
+    setIsLoggedIn(!!session);
+}, []);
+
+const handleLogout = () => {
+    localStorage.removeItem('authToken');
+    setIsLoggedIn(false);
+    window.location.href = '/';
+};
     
 return (
     <header className="w-full bg-linear-to-r from-indigo-600 to-purple-600 dark:from-gray-900 dark:to-gray-800 text-white shadow-lg">
@@ -24,6 +36,17 @@ return (
                     <a href="#" className="text-sm font-medium hover:text-indigo-200 transition duration-200">About</a>
                     <a href="/user" className="text-sm font-medium hover:text-indigo-200 transition duration-200">User</a>
                     <a href="#" className="text-sm font-medium hover:text-indigo-200 transition duration-200">Contact</a>
+                    {isLoggedIn ? (
+                        <button
+                            onClick={handleLogout}
+                            className="text-sm font-medium hover:text-indigo-200 transition duration-200"
+                        >
+                            Logout
+                        </button>
+                    ) : (
+                        <a href="/" className="text-sm font-medium hover:text-indigo-200 transition duration-200">Login</a>
+                    )}
+
                 </nav>
 
                 {/* Right controls */}
